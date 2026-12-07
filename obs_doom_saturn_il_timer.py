@@ -85,9 +85,9 @@ def main() -> None:
                 if black:
                     state.black_streak += 1
                     if state.black_streak >= CONSECUTIVE_BLACK_FRAMES:
-                        final_str = format_time(now - start_time)
+                        final_time = format_time(now - start_time)
                         state.running = False
-                        state.display_text = final_str
+                        state.display_text = final_time
                         print(f"Segment finished in: {final_str}", flush=True)
                 else:
                     state.black_streak = 0

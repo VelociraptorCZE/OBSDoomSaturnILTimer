@@ -88,7 +88,7 @@ def main() -> None:
                         final_time = format_time(now - start_time)
                         state.running = False
                         state.display_text = final_time
-                        print(f"Segment finished in: {final_str}", flush=True)
+                        print(f"Segment finished in: {final_time}", flush=True)
                 else:
                     state.black_streak = 0
 

@@ -34,7 +34,7 @@ def main() -> None:
                 return False
 
             if is_pressed_key(key, arguments.resetKey):
-                if state.display_text != IDLE_TEXT:
+                if state.start_time is not None:
                     print("Segment reset", flush=True)
 
                 state.is_running = False
@@ -83,7 +83,6 @@ def main() -> None:
                 continue
 
             frame_pixels = numpy.array(sct.grab(monitor), dtype=numpy.uint8)
-
             now = time.perf_counter()
             black = is_full_black_screen(frame_pixels)
 

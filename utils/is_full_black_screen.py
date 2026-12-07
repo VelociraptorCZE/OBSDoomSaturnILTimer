@@ -10,6 +10,11 @@ from constants.timer import BLACK_THRESHOLD, SAMPLE_STEP
 # and it's enough to make a clear distinction between level and intermission screens.
 
 def is_full_black_screen(frame_pixels: numpy.ndarray) -> bool:
+    full_sample = frame_pixels[::SAMPLE_STEP, ::SAMPLE_STEP, :3]
+
+    if numpy.max(full_sample) <= BLACK_THRESHOLD:
+        return True
+
     height, width = frame_pixels.shape[:2]
     crop_height = min(640, height)
     crop_width = min(640, width)
@@ -21,6 +26,7 @@ def is_full_black_screen(frame_pixels: numpy.ndarray) -> bool:
         left:left + crop_width,
         :3,
     ]
+
     sample = center[::SAMPLE_STEP, ::SAMPLE_STEP, :]
 
     return bool(numpy.max(sample) <= BLACK_THRESHOLD)

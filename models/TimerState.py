@@ -10,15 +10,15 @@ from utils.format_time import format_time
 class TimerState:
     def __init__(self):
         self.lock = threading.Lock()
-        self.running = False
+        self.is_running = False
         self.start_time = None
         self.display_text = IDLE_TEXT
-        self.black_streak = 0
-        self.quit_requested = False
+        self.black_frames_streak = 0
+        self.is_quit_requested = False
 
     def get_display_text(self) -> str:
         with self.lock:
-            if self.running and self.start_time is not None:
+            if self.is_running and self.start_time is not None:
                 return format_time(time.perf_counter() - self.start_time)
 
             return self.display_text

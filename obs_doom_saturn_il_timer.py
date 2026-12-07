@@ -30,22 +30,29 @@ def main() -> None:
     def on_press(key):
         with state.lock:
             if key == QUIT_KEY:
-                state.quit_requested = True
+                state.is_quit_requested = True
                 return False
+
             if is_pressed_key(key, arguments.resetKey):
-                state.running = False
+                if state.display_text != IDLE_TEXT:
+                    print("Segment reset", flush=True)
+
+                state.is_running = False
                 state.start_time = None
-                state.black_streak = 0
+                state.black_frames_streak = 0
                 state.display_text = IDLE_TEXT
-            elif is_pressed_key(key, arguments.startKey) and not state.running:
+
+            elif is_pressed_key(key, arguments.startKey) and not state.is_running:
+                print("Segment started", flush=True)
                 state.start_time = time.perf_counter()
-                state.black_streak = 0
-                state.running = True
+                state.black_frames_streak = 0
+                state.is_running = True
 
     listener = keyboard.Listener(on_press=on_press)
     listener.start()
 
-    print(f"==== DOOM Saturn OBS IL Timer ====\n\nControls:\n\nSTART: {arguments.startKey}\nRESET: {arguments.resetKey}\nQUIT: {QUIT_KEY}")
+    print(f"==== DOOM Saturn OBS IL Timer ====")
+    print(f"\n\nControls:\n\nSTART: {arguments.startKey}\nRESET: {arguments.resetKey}\nQUIT: {QUIT_KEY}")
     print("====================================")
     print(f"Paste this URL into your browser input in OBS: http://{HOST}:{PORT}/")
     print("\n\n== Logs: ==\n")
@@ -55,9 +62,9 @@ def main() -> None:
 
         while True:
             with state.lock:
-                if state.quit_requested:
+                if state.is_quit_requested:
                     break
-                is_running = state.running
+                is_running = state.is_running
                 start_time = state.start_time
 
             if not is_running:
@@ -65,10 +72,11 @@ def main() -> None:
 
                 if is_hud_visible(frame_pixels):
                     with state.lock:
-                        if not state.running and not state.quit_requested:
+                        if not state.is_running and not state.is_quit_requested:
+                            print("Segment started", flush=True)
                             state.start_time = time.perf_counter()
-                            state.black_streak = 0
-                            state.running = True
+                            state.black_frames_streak = 0
+                            state.is_running = True
                 else:
                     time.sleep(0.25)
 
@@ -80,17 +88,17 @@ def main() -> None:
             black = is_full_black_screen(frame_pixels)
 
             with state.lock:
-                if not state.running:
+                if not state.is_running:
                     continue
                 if black:
-                    state.black_streak += 1
-                    if state.black_streak >= CONSECUTIVE_BLACK_FRAMES:
+                    state.black_frames_streak += 1
+                    if state.black_frames_streak >= CONSECUTIVE_BLACK_FRAMES:
                         final_time = format_time(now - start_time)
-                        state.running = False
+                        state.is_running = False
                         state.display_text = final_time
                         print(f"Segment finished in: {final_time}", flush=True)
                 else:
-                    state.black_streak = 0
+                    state.black_frames_streak = 0
 
     listener.stop()
     server.shutdown()

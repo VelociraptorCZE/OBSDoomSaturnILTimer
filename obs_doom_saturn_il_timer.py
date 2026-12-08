@@ -20,6 +20,7 @@ from constants.default_keybinds import QUIT_KEY
 
 HOST = "127.0.0.1"
 PORT = 5470
+HUD_POLL_INTERVAL = 0.05
 
 def main() -> None:
     state = TimerState()
@@ -78,7 +79,7 @@ def main() -> None:
                             state.black_frames_streak = 0
                             state.is_running = True
                 else:
-                    time.sleep(0.25)
+                    time.sleep(HUD_POLL_INTERVAL)
 
                 continue
 
